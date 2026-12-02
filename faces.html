@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Face enrollment · AttendAI{% endblock %}
+{% block heading %}Face enrollment{% endblock %}
+{% block content %}
+<div class="page-title-row">
+  <div><div class="eyebrow">BIOMETRIC ENROLMENT</div><h2>Register student faces</h2>
+  <p class="muted">Capture face samples directly from the device camera. No photo upload is needed.</p></div>
+  {% if session.get('role')=='admin' %}
+  <form method="post" action="{{url_for('train')}}"><button class="btn btn-primary"><i class="bi bi-cpu me-2"></i>Train / retrain model</button></form>
+  {% endif %}
+</div>
+<div class="notice"><i class="bi bi-shield-check"></i><div><strong>Before capturing</strong><span>Ask the student for consent. Use good lighting, keep one face centered, and capture several angles naturally. Samples are stored on the server for recognition.</span></div></div>
+<div class="row g-3">
+{% for s in students %}
+<div class="col-md-6 col-xl-4">
+  <div class="panel enrollment-card">
+    <div class="d-flex align-items-center gap-3 mb-3"><div class="face-avatar"><i class="bi bi-person-bounding-box"></i></div><div><strong>{{s.name}}</strong><small class="d-block muted">{{s.student_code}}</small></div></div>
+    <video class="enroll-video" id="enrollVideo{{s.id}}" autoplay playsinline muted></video>
+    <canvas id="enrollCanvas{{s.id}}" hidden></canvas>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button type="button" class="btn btn-outline-primary btn-sm" onclick="startEnrollment({{s.id}})"><i class="bi bi-camera-video me-1"></i>Open camera</button>
+      <button type="button" class="btn btn-primary btn-sm" id="capture{{s.id}}" onclick="captureEnrollment({{s.id}})" disabled><i class="bi bi-scan me-1"></i>Auto capture 8 samples</button>
+      <button type="button" class="btn btn-light btn-sm" onclick="stopEnrollment({{s.id}})">Stop</button>
+    </div>
+    <div class="small muted mt-2" id="enrollStatus{{s.id}}" aria-live="polite">Camera not started.</div>
+  </div>
+</div>
+{% else %}
+<div class="col-12"><div class="empty-state panel">Add students before enrolling face samples.</div></div>
+{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+window.FACE_CAPTURE_URLS = {{ students|map(attribute='id')|list|tojson }};
+</script>
+<script src="{{url_for('static',filename='enrollment.js')}}"></script>
+{% endblock %}

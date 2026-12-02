@@ -6,7 +6,7 @@ A Flask-based browser application adapted from the supplied OpenCV LBPH Smart At
 - Admin and teacher login with hashed passwords and role-based permissions.
 - Admin creates/deletes teacher accounts.
 - Add, edit, search and delete students (deleting a student also deletes their face samples and attendance records).
-- Upload multiple face images for each student; the server detects and crops the largest face.
+- Register student face samples directly from a browser camera; the server detects and saves one face per captured frame. Legacy photo upload remains available as a fallback.
 - Train/retrain an OpenCV LBPH recognizer from saved face samples.
 - Browser webcam attendance: the browser sends camera frames to the Flask server; recognized students are marked once per date and subject.
 - Manual attendance with Present/Absent/Late statuses.
@@ -59,7 +59,7 @@ git push -u origin main
 
 The included Render configuration is a starter deployment recipe; verify the selected Python/OpenCV wheel compatibility in the host build logs. For multiple application instances or production-scale use, replace SQLite with PostgreSQL and use shared persistent object storage for face samples/model artifacts.
 
-## Important limitations and privacy
+## Camera-based face enrollment\n- Face enrollment uses `getUserMedia` in the browser and requires camera permission plus HTTPS (or localhost).\n- Each captured frame is sent to `/faces/<student_id>/capture`; the server detects exactly one face, crops it to 200×200 grayscale, and stores it under `data/faces/<student_id>/`.\n- After enrollment, an administrator must select **Train / retrain model** before live attendance uses the new samples.\n\n## Important limitations and privacy
 - Face recognition is probabilistic. LBPH confidence is not a calibrated identity probability; test with your own lighting/camera and tune `FACE_CONFIDENCE_THRESHOLD` carefully. Provide a manual correction process.
 - The live browser stream sends individual frames to the server for processing. It does not record video.
 - Obtain informed consent before collecting biometric data, restrict access, define a retention/deletion policy, and follow applicable institutional and local privacy rules.
